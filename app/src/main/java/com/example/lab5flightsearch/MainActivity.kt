@@ -17,6 +17,12 @@ import com.example.lab5flightsearch.FlightSearchApplication
 import com.example.lab5flightsearch.ui.screen.FlightSearchScreen
 import com.example.lab5flightsearch.ui.viewmodel.FlightSearchViewModel
 import com.example.lab5flightsearch.ui.viewmodel.FlightSearchViewModelFactory
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
 
@@ -26,12 +32,25 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             Lab5FlightSearchTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = {
+                                Text("Flight Search")
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                titleContentColor = Color.White
+                            )
+                        )
+                    }
+                ) { innerPadding ->
                     FlightSearchScreen(
                         viewModel = viewModel,
                         modifier = Modifier.padding(innerPadding)

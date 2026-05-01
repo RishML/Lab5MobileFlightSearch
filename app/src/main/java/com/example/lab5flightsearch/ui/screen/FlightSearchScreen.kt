@@ -14,10 +14,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Divider
 
 @Composable
 fun FlightSearchScreen(
@@ -27,90 +37,218 @@ fun FlightSearchScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 24.dp)
     ) {
 
         OutlinedTextField(
             value = uiState.query,
             onValueChange = { viewModel.onQueryChanged(it) },
-            label = {
-                Text("Введите код или название аэропорта")
+            placeholder = {
+                Text("Enter departure airport")
             },
-            modifier = Modifier.fillMaxWidth()
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null
+                )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(28.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
         )
 
-        if (uiState.suggestions.isNotEmpty()) {
-            LazyColumn {
-                items(uiState.suggestions) { airport ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (uiState.suggestions.isNotEmpty()) {
+                item {
                     Text(
-                        text = "${airport.iataCode} - ${airport.name}",
+                        text = "Airports",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+
+                items(uiState.suggestions) { airport ->
+                    Column(
                         modifier = Modifier
-                            .padding(8.dp)
+                            .fillMaxWidth()
                             .clickable {
                                 viewModel.onAirportSelected(airport.iataCode)
                             }
+                            .padding(vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = airport.iataCode,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            text = airport.name,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    Divider()
+                }
+            }
+
+            if (uiState.flights.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Flights from ${uiState.query}",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+
+                items(uiState.flights) { flight ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("DEPART", style = MaterialTheme.typography.labelMedium)
+                                Text(
+                                    text = flight.departureCode,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    text = "ARRIVE",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                                Text(
+                                    text = "${flight.destinationCode}  ${flight.destinationName}",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    viewModel.onFavoriteClick(
+                                        departureCode = flight.departureCode,
+                                        destinationCode = flight.destinationCode,
+                                        isFavorite = flight.isFavorite
+                                    )
+                                }
+                            ) {
+                                Text(
+                                    text = if (flight.isFavorite) "♥" else "♡",
+                                    style = MaterialTheme.typography.headlineMedium
+                                )
+                            }
+                        }
+                    }
+
+                }
+            }
+
+            if (uiState.favoriteFlights.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Favorite routes",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                }
+
+                items(uiState.favoriteFlights) { favorite ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("DEPART", style = MaterialTheme.typography.labelMedium)
+
+                                Text(
+                                    text = favorite.departureCode,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    text = "ARRIVE",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+
+                                Text(
+                                    text = favorite.destinationCode,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    viewModel.onFavoriteDelete(
+                                        departureCode = favorite.departureCode,
+                                        destinationCode = favorite.destinationCode
+                                    )
+                                }
+                            ) {
+                                Text(
+                                    text = "♥",
+                                    style = MaterialTheme.typography.headlineMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (
+                uiState.query.isNotBlank() &&
+                uiState.suggestions.isEmpty() &&
+                uiState.flights.isEmpty()
+            ) {
+                item {
+                    Text(
+                        text = "Nothing found",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = 16.dp)
                     )
                 }
             }
-        }
 
-        if (uiState.flights.isNotEmpty()) {
-            LazyColumn {
-                items(uiState.flights) { flight ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp)
-                    ) {
-                        Text(
-                            text = "${flight.departureCode} → ${flight.destinationCode} - ${flight.destinationName}",
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        IconButton(
-                            onClick = {
-                                viewModel.onFavoriteClick(
-                                    departureCode = flight.departureCode,
-                                    destinationCode = flight.destinationCode,
-                                    isFavorite = flight.isFavorite
-                                )
-                            }
-                        ) {
-                            Text(
-                                text = if (flight.isFavorite) "♥" else "♡"
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (uiState.favoriteFlights.isNotEmpty()) {
-            LazyColumn {
-                items(uiState.favoriteFlights) { favorite ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp)
-                    ) {
-                        Text(
-                            text = "${favorite.departureCode} → ${favorite.destinationCode}",
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        IconButton(
-                            onClick = {
-                                viewModel.onFavoriteDelete(
-                                    departureCode = favorite.departureCode,
-                                    destinationCode = favorite.destinationCode
-                                )
-                            }
-                        ) {
-                            Text("✕")
-                        }
-                    }
+            if (
+                uiState.query.isBlank() &&
+                uiState.favoriteFlights.isEmpty()
+            ) {
+                item {
+                    Text(
+                        text = "No favorite routes yet",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
                 }
             }
         }
