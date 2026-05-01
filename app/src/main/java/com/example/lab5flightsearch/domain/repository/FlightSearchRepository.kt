@@ -13,6 +13,10 @@ interface FlightSearchRepository {
 
     fun getFavoriteFlights(): Flow<List<FavoriteFlight>>
 
+    fun getSavedSearchQuery(): Flow<String>
+
+    suspend fun saveSearchQuery(query: String)
+
     suspend fun addFavoriteFlight(
         departureCode: String,
         destinationCode: String

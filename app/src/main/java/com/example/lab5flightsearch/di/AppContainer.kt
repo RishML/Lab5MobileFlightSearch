@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.example.lab5flightsearch.data.local.database.FlightSearchDatabase
 import com.example.lab5flightsearch.data.repository.FlightSearchRepositoryImpl
 import com.example.lab5flightsearch.domain.repository.FlightSearchRepository
+import com.example.lab5flightsearch.datastore.SearchPreferencesDataStore
 
 class AppContainer(context: Context) {
 
@@ -18,6 +19,7 @@ class AppContainer(context: Context) {
 
     val flightSearchRepository: FlightSearchRepository = FlightSearchRepositoryImpl(
         airportDao = database.airportDao(),
-        favoriteDao = database.favoriteDao()
+        favoriteDao = database.favoriteDao(),
+        searchPreferencesDataStore = SearchPreferencesDataStore(context)
     )
 }
