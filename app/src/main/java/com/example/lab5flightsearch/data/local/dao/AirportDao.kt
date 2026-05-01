@@ -10,12 +10,13 @@ interface AirportDao {
 
     @Query(
         """
-        select *
-        from airport
-        where iata_code like '%' || :query || '%'
-            or name like '%' || :query || '%'
-        order by passengers desc
-        """
+    select *
+    from airport
+    where iata_code like :query || '%'
+        or lower(name) like lower(:query) || '%'
+        or lower(name) like '% ' || lower(:query) || '%'
+    order by passengers desc
+    """
     )
     fun searchAirports(query: String): Flow<List<AirportEntity>>
 

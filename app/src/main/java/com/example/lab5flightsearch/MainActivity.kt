@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.lab5flightsearch.ui.theme.Lab5FlightSearchTheme
 import androidx.activity.viewModels
 import com.example.lab5flightsearch.FlightSearchApplication
+import com.example.lab5flightsearch.ui.screen.FlightSearchScreen
 import com.example.lab5flightsearch.ui.viewmodel.FlightSearchViewModel
 import com.example.lab5flightsearch.ui.viewmodel.FlightSearchViewModelFactory
 
@@ -31,8 +32,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab5FlightSearchTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    FlightSearchScreen(
+                        viewModel = viewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
